@@ -15,7 +15,12 @@
 
 /* Helper macros */
 
+#include <stdint.h>
+#if UINTPTR_MAX == UINT64_MAX
 #define MAX_SMALL_INT ((1ULL << 61) - 1)
+#else
+#define MAX_SMALL_INT ((1ULL << 29) - 1)
+#endif
 #define MAX_SMALL_FACTOR (23170)
 #define INT_ABS(i) (i < 0 ? -i : i)
 
