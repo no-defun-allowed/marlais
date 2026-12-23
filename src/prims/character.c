@@ -199,6 +199,13 @@ marlais_register_character (void)
   marlais_add_export (marlais_make_name ("$maximum-wide-codepoint"),
                       marlais_make_integer (WCHAR_MAX),
                       1);
+#else
+  marlais_add_export (marlais_make_name ("$minimum-wide-codepoint"),
+                      marlais_make_integer (CHAR_MIN),
+                      1);
+  marlais_add_export (marlais_make_name ("$maximum-wide-codepoint"),
+                      marlais_make_integer (CHAR_MAX),
+                      1);
 #endif
 
 #ifdef MARLAIS_ENABLE_UCHAR
@@ -207,6 +214,13 @@ marlais_register_character (void)
                       1);
   marlais_add_export (marlais_make_name ("$maximum-unicode-codepoint"),
                       marlais_make_integer (UCHAR_MAX_VALUE),
+                      1);
+#else
+  marlais_add_export (marlais_make_name ("$minimum-unicode-codepoint"),
+                      marlais_make_integer (CHAR_MIN),
+                      1);
+  marlais_add_export (marlais_make_name ("$maximum-unicode-codepoint"),
+                      marlais_make_integer (CHAR_MAX),
                       1);
 #endif
 }
