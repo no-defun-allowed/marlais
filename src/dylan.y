@@ -60,6 +60,7 @@
 #include "table.h"
 #include "vector.h"
 #include "yystype.h"
+#define error marlais_error
 
 void yyerror (char *);
 static Object append_bang (Object l1, Object l2);
@@ -1421,7 +1422,7 @@ make_setter_expr (Object place, Object value)
     Object newsym;
 
     if ( ! PAIRP (place)) {
-	error("Trying to make a setter from something that's not a place",
+	marlais_error("Trying to make a setter from something that's not a place",
 	      place, NULL);
     }
     newsym = gensym(1);

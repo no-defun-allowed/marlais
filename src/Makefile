@@ -7,7 +7,7 @@
 #####
 # initialization file (change this to suite your installation)
 #
-INIT_FILE=/usr/local/share/marlais/init.dylan
+INIT_FILE=./init.dylan
 
 #INIT_FILE_FLAG = -DINIT_FILE=\"$(INIT_FILE)\"
 INIT_FILE_FLAG = -DINIT_FILE=\"$(INIT_FILE)\" -DINFIX_INIT_FILE
@@ -34,7 +34,7 @@ SHELL = /bin/sh
 
 # If your system has no readline support, remove this
 #
-READLINE_FLAGS = -DHAVE_READLINE#NOT-NT
+READLINE_FLAGS = 
 
 ##########################################
 ### Interpreter Customization Features ###
@@ -91,7 +91,7 @@ CC ?= gcc
 
 CFLAGS ?= -g $(MARLAIS_FLAGS)
 
-LIBS ?= -lncurses -lreadline -lm -lgc
+LIBS ?= -lncurses -lm -lgc
 
 FLEX ?= flex
 FLEXFLAGS ?= -I

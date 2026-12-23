@@ -5,6 +5,7 @@
 #include "number.h"
 
 #include "alloc.h"
+#include "error.h"
 #include "prim.h"
 #include "values.h"
 
@@ -14,7 +15,7 @@
 
 /* Helper macros */
 
-#define MAX_SMALL_INT ((1 << 29) - 1)
+#define MAX_SMALL_INT ((1ULL << 61) - 1)
 #define MAX_SMALL_FACTOR (23170)
 #define INT_ABS(i) (i < 0 ? -i : i)
 
@@ -155,7 +156,7 @@ marlais_register_number (void)
 }
 
 Object
-marlais_make_integer (int i)
+marlais_make_integer (intptr_t i)
 {
 #ifdef SMALL_OBJECTS
   if (INT_ABS (i) <= MAX_SMALL_INT) {
@@ -186,7 +187,7 @@ marlais_make_integer (int i)
 }
 
 Object
-marlais_make_ratio (int numerator, int denominator)
+marlais_make_ratio (intptr_t numerator, intptr_t denominator)
 {
     Object obj;
 

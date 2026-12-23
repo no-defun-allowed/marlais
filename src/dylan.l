@@ -11,6 +11,7 @@
 #include "bytestring.h"
 #include "character.h"
 #include "dylan.tab.h"
+#include "env.h"
 #include "list.h"
 #include "number.h"
 

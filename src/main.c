@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 
 #include "common.h"
 
@@ -40,6 +41,8 @@ void initialize_marlais (void);
 extern Object binding_stack;
 extern FILE *yyin;
 extern int yylineno;
+extern void yy_scan_string(char*);
+
 
 #ifndef INIT_FILE
 #define INIT_FILE "init.dylan"
@@ -535,6 +538,7 @@ initialize_marlais (void)
   init_table_prims ();
   marlais_register_character ();
   marlais_register_deque ();
+  extern void marlais_register_array(void);
   marlais_register_array ();
   init_sys_prims ();
 #ifdef MACOS
