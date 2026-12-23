@@ -89,7 +89,7 @@ MARLAIS_FLAGS = $(SYS_FLAG) \
 
 CC ?= gcc
 
-CFLAGS ?= -g $(MARLAIS_FLAGS)
+CFLAGS ?= -g3 $(MARLAIS_FLAGS)
 
 LIBS ?= -lncurses -lm -lgc
 
