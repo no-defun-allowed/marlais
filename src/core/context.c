@@ -13,6 +13,7 @@
 #define COMMON_INIT_FILE "common/init.dylan"
 
 static void marlais_initialize_symbols(void);
+static void marlais_register_core(void);
 
 void
 marlais_initialize (void)

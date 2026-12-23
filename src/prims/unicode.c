@@ -1,4 +1,4 @@
-
+#ifdef MARLAIS_ENABLE_ICU
 #include <marlais/object/unicode.h>
 
 #include <marlais/core/env.h>
@@ -113,3 +113,8 @@ static Object uchar_name (Object chr)
     return marlais_empty_string;
   }
 }
+#else
+void
+marlais_register_icu (void)
+{ }
+#endif

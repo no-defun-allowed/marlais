@@ -346,7 +346,7 @@ marlais_add_module_binding(Object sym, Object val, int constant, int exported)
     marlais_warning ("Symbol already defined. Previous value", sym,
                      *(old_binding->val), NULL);
   }
-  binding->val = MARLAIS_MALLOC_GENERAL (Object *);
+  binding->val = MARLAIS_MALLOC_GENERAL (Object);
 
   *(binding->val) = val;
 

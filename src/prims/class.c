@@ -577,8 +577,10 @@ marlais_make (Object class, Object rest)
     ret = marlais_make_bytestring_entrypoint (rest);
   } else if (class == marlais_class_byte_string) {
     ret = marlais_make_bytestring_entrypoint (rest);
+#ifdef MARLAIS_ENABLE_WCHAR
   } else if (class == marlais_class_wide_string) {
     ret = marlais_make_wstring_entrypoint (rest);
+#endif
   } else if (class == marlais_class_generic_function) {
     ret = marlais_make_generic_entrypoint (rest);
   } else if ((class == marlais_class_table) || (class == marlais_class_object_table)) {
