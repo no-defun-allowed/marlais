@@ -36,7 +36,7 @@ Object
 i_load (Object filename)
 {
     FILE *fp;
-    Object obj, res;
+    Object obj, res = unspecified_object;
     struct module_binding *old_module;
     Object expr_list = make_empty_list ();
     Object *expr_list_ptr;
@@ -73,7 +73,6 @@ i_load (Object filename)
 #endif
 
     load_file_context = old_load_file_context;
-
     return (res);
 }
 

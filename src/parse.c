@@ -77,5 +77,6 @@ reset_parser (FILE * fp)
 {
   fflush (stderr);
   yy_restart (fp);
+  yyin = fp;
   yylineno = 1;
 }

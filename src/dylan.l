@@ -762,7 +762,7 @@ void
 yy_restart(FILE *new_file)
 {
 	yylineno = 1;
-	/* yyrestart(new_file); */
+	yyrestart(new_file);
 	BEGIN(INI);
 }
 
