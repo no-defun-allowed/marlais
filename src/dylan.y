@@ -1,4 +1,3 @@
-%define api.value.type { Object }
 %{ /* Emacs: -*- Fundamental -*- */
 
 /* interim-dylan.y -- dylan phrase grammar from 5/12/94 interim report

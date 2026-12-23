@@ -12,6 +12,7 @@
 #include "bytestring.h"
 #include "character.h"
 #include "dylan_lexer.h"
+#include "yystype.h"
 #include "dylan.tab.h"
 #include "error.h"
 #include "file.h"

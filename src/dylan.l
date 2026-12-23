@@ -10,6 +10,7 @@
 #include "alloc.h"
 #include "bytestring.h"
 #include "character.h"
+#include "yystype.h"
 #include "dylan.tab.h"
 #include "env.h"
 #include "list.h"

@@ -161,7 +161,7 @@ marlais_register_number (void)
 }
 
 Object
-marlais_make_integer (intptr_t i)
+marlais_make_integer (DyInteger i)
 {
 #ifdef SMALL_OBJECTS
   if (INT_ABS (i) <= MAX_SMALL_INT) {
@@ -192,7 +192,7 @@ marlais_make_integer (intptr_t i)
 }
 
 Object
-marlais_make_ratio (intptr_t numerator, intptr_t denominator)
+marlais_make_ratio (DyInteger numerator, DyInteger denominator)
 {
     Object obj;
 

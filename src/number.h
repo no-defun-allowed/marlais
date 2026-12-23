@@ -39,9 +39,9 @@
 /* Register number primitives */
 extern void marlais_register_number (void);
 /* Make an <integer> */
-extern Object marlais_make_integer (intptr_t i);
+extern Object marlais_make_integer (DyInteger);
 /* Make a <ratio> */
-extern Object marlais_make_ratio (intptr_t numerator, intptr_t denominator);
+extern Object marlais_make_ratio (DyInteger numerator, DyInteger denominator);
 /* Make a <double-float> */
 extern Object marlais_make_dfloat (double d);
 
