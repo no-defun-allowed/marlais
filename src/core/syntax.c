@@ -1810,8 +1810,8 @@ static Object
 set_module_eval (Object form)
 {
   if (marlais_is_pair_p (form) && marlais_list_length (form) == 2 && marlais_is_symbol_p (SECOND (form))) {
-    Object sym = marlais_devalue (CDR (form));
-    Object mod = marlais_find_module (sym);
+    Object sym = marlais_devalue (SECOND (form));
+    Object mod = marlais_find_module (marlais_symbol_to_name (sym));
     if (mod == MARLAIS_FALSE) {
       marlais_error ("set-module: could not find module", sym, NULL);
     }
