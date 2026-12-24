@@ -169,11 +169,6 @@ if (MARLAIS_ENABLE_READLINE)
   target_link_libraries(marlais_lib PUBLIC readline)
 endif (MARLAIS_ENABLE_READLINE)
 
-# libgmp
-if (MARLAIS_ENABLE_GMP)
-  target_link_libraries(marlais_lib PUBLIC gmp)
-endif (MARLAIS_ENABLE_GMP)
-
 # libicu
 if (MARLAIS_ENABLE_ICU)
   target_link_libraries (marlais_lib PUBLIC ${ICU_LINK_LIBRARIES})

@@ -4,7 +4,8 @@
 #include <marlais/core/env.h>
 #include <marlais/object/prim.h>
 
-#include <gmp.h>
+#include "../vendor/mini-gmp/mini-gmp.c"
+#include "../vendor/mini-gmp/mini-mpq.c"
 
 /* Internal functions */
 
@@ -30,27 +31,6 @@ static void  gmp_gc_free (void *obj, size_t old_size);
 #define DECLARE_COMPARE(_mtype)                                     \
   static Object prim_ ## _mtype ## _lessthan (Object a, Object b);  \
   static Object prim_ ## _mtype ## _equal (Object a, Object b);
-
-/* Primitives on <big-float> */
-static Object prim_string_to_mpf(Object str, Object base);
-static Object prim_mpf_precision(Object obj);
-static Object prim_mpf_precision_setter(Object obj, Object value);
-static Object prim_mpf_set_bang(Object obj, Object value);
-DECLARE_COMPARE(mpf);
-DECLARE_PREDICATE(mpf, zero);
-DECLARE_PREDICATE(mpf, positive);
-DECLARE_PREDICATE(mpf, negative);
-DECLARE_BINARY(mpf, add);
-DECLARE_BINARY(mpf, sub);
-DECLARE_BINARY(mpf, mul);
-DECLARE_BINARY(mpf, div);
-DECLARE_BINARY(mpf, pow);
-DECLARE_UNARY(mpf, neg);
-DECLARE_UNARY(mpf, abs);
-DECLARE_UNARY(mpf, ceil);
-DECLARE_UNARY(mpf, floor);
-DECLARE_UNARY(mpf, trunc);
-DECLARE_UNARY(mpf, sqrt);
 
 /* Primitives on <big-ratio> */
 static Object prim_string_to_mpq(Object str, Object base);
@@ -109,38 +89,6 @@ static Object prim_mpz_popcount(Object a);
 /* Our table of primitives */
 static struct primitive gmp_prims[] =
 {
-  /* <big-float> */
-
-  {"%number->mpf", prim_1, marlais_make_mpf_from_number},
-  {"%string->mpf", prim_2, prim_string_to_mpf},
-
-  {"%mpf-precision", prim_1, prim_mpf_precision},
-  {"%mpf-precision-setter", prim_2, prim_mpf_precision_setter},
-
-  {"%mpf<", prim_2, prim_mpf_lessthan},
-  {"%mpf=", prim_2, prim_mpf_equal},
-
-  {"%mpf-zero?", prim_1, prim_mpf_zero_p},
-  {"%mpf-positive?", prim_1, prim_mpf_positive_p},
-  {"%mpf-negative?", prim_1, prim_mpf_negative_p},
-
-  {"%mpf-abs", prim_1, prim_mpf_abs},
-  {"%mpf-neg", prim_1, prim_mpf_neg},
-
-  {"%mpf-add", prim_2, prim_mpf_add},
-  {"%mpf-sub", prim_2, prim_mpf_sub},
-  {"%mpf-mul", prim_2, prim_mpf_mul},
-  {"%mpf-div", prim_2, prim_mpf_div},
-
-  {"%mpf-ceil", prim_1, prim_mpf_ceil},
-  {"%mpf-floor", prim_1, prim_mpf_floor},
-  {"%mpf-trunc", prim_1, prim_mpf_trunc},
-
-  {"%mpf-pow", prim_2, prim_mpf_pow},
-  {"%mpf-sqrt", prim_1, prim_mpf_sqrt},
-
-  {"%mpf-set!", prim_2, prim_mpf_set_bang},
-
   /* <big-ratio> */
 
   {"%number->mpq", prim_1, marlais_make_mpq_from_number},
@@ -262,63 +210,6 @@ marlais_register_gmp (void)
 }
 
 Object
-marlais_make_mpf_from_number(Object value)
-{
-  Object res;
-
-  res = marlais_allocate_object(BigFloat, sizeof(struct marlais_bigfloat));
-
-#if 0
-  /* Simple version using separate init and set */
-  mpf_init (MPFVAL(res));
-  prim_mpf_set_bang(res, value);
-#else
-  /* Faster version using combined init and set */
-  if (marlais_is_integer_p(value)) {
-    mpf_init_set_si (MPFVAL(res), marlais_get_int(value));
-  } else if (marlais_is_sfloat_p(value)) {
-    mpf_init_set_d (MPFVAL(res), SFLOATVAL(value));
-  } else if (marlais_is_dfloat_p(value)) {
-    mpf_init_set_d (MPFVAL(res), DFLOATVAL(value));
-  } else if (marlais_is_mpf_p(value)) {
-    mpf_init_set (MPFVAL(res), MPFVAL(value));
-  } else {
-    mpf_init (MPFVAL(res));
-    if(marlais_is_ratio_p(value)) {
-      /* create temporary mpq and set from that */
-      /* TODO is it faster to set the mpf and divide? */
-      mpq_t q;
-      mpq_init(q);
-      mpq_set_si (q, RATIONUM(value), RATIODEN(value));
-      mpf_set_q (MPFVAL(res), MPQVAL(value));
-      mpq_clear(q);
-    } else if (marlais_is_mpq_p(value)) {
-      mpf_set_q (MPFVAL(res), MPQVAL(value));
-    } else if (marlais_is_mpz_p(value)) {
-      mpf_set_z (MPFVAL(res), MPZVAL(value));
-    } else {
-      marlais_fatal("%number->mpf: Wrong first argument", value, NULL);
-    }
-  }
-#endif
-
-  return res;
-}
-
-Object
-marlais_make_mpf_from_string(const char *str, int base)
-{
-  Object res;
-
-  res = marlais_allocate_object(BigFloat, sizeof(struct marlais_bigfloat));
-
-  mpf_init (MPFVAL(res));
-  mpf_set_str(MPFVAL(res), str, base);
-
-  return res;
-}
-
-Object
 marlais_make_mpq_from_number(Object value)
 {
   Object res;
@@ -389,49 +280,6 @@ gmp_gc_free (void *obj, size_t old_size) {
 
 /* Primitives */
 
-static Object prim_string_to_mpf(Object str, Object base)
-{
-  return marlais_make_mpf_from_string(BYTESTRVAL(str), marlais_get_int(base));
-}
-
-static Object
-prim_mpf_precision(Object obj)
-{
-  return marlais_make_integer (mpf_get_prec(MPFVAL(obj)));
-}
-
-static Object
-prim_mpf_precision_setter(Object obj, Object value)
-{
-  mpf_set_prec(MPFVAL(obj), marlais_get_int(value));
-  return value;
-}
-
-static Object
-prim_mpf_set_bang(Object obj, Object value)
-{
-  if (marlais_is_integer_p(value)) {
-    mpf_set_si (MPFVAL(obj), marlais_get_int(value));
-  } else if (marlais_is_sfloat_p(value)) {
-    mpf_set_d (MPFVAL(obj), SFLOATVAL(value));
-  } else if (marlais_is_dfloat_p(value)) {
-    mpf_set_d (MPFVAL(obj), DFLOATVAL(value));
-  } else if (marlais_is_mpf_p(value)) {
-    mpf_set (MPFVAL(obj), MPFVAL(value));
-  } else if (marlais_is_mpq_p(value)) {
-    mpf_set_q (MPFVAL(obj), MPQVAL(value));
-  } else if (marlais_is_mpz_p(value)) {
-    mpf_set_z (MPFVAL(obj), MPZVAL(value));
-  } else if (marlais_is_ratio_p(value)) {
-    /* convert ratio to temporary <mp-ratio> */
-    /* TODO do this locally */
-    prim_mpf_set_bang(obj, marlais_make_mpq_from_number(value));
-  } else {
-    marlais_fatal("%mpf-set!: Wrong second argument", value, NULL);
-  }
-  return value;
-}
-
 static Object
 prim_string_to_mpq(Object str, Object base)
 {
@@ -449,8 +297,6 @@ prim_mpq_set_bang(Object obj, Object value)
     mpq_set_d (MPQVAL(obj), DFLOATVAL(value));
   } else if (marlais_is_ratio_p(value)) {
     mpq_set_si (MPQVAL(obj), RATIONUM(value), RATIODEN(value));
-  } else if (marlais_is_mpf_p(value)) {
-    mpq_set_f (MPQVAL(obj), MPFVAL(value));
   } else if (marlais_is_mpq_p(value)) {
     mpq_set (MPQVAL(obj), MPQVAL(value));
   } else if (marlais_is_mpz_p(value)) {
@@ -476,8 +322,6 @@ prim_mpz_set_bang(Object obj, Object value)
     mpz_set_d (MPZVAL(obj), SFLOATVAL(value));
   } else if (marlais_is_dfloat_p(value)) {
     mpz_set_d (MPZVAL(obj), DFLOATVAL(value));
-  } else if (marlais_is_mpf_p(value)) {
-    mpz_set_f (MPZVAL(obj), MPFVAL(value));
   } else if (marlais_is_mpq_p(value)) {
     mpz_set_q (MPZVAL(obj), MPQVAL(value));
   } else if (marlais_is_mpz_p(value)) {
@@ -494,7 +338,6 @@ prim_mpz_set_bang(Object obj, Object value)
 
 /* Internal type aliases */
 
-typedef struct marlais_bigfloat   mpf_obj;
 typedef struct marlais_bigratio   mpq_obj;
 typedef struct marlais_biginteger mpz_obj;
 
@@ -703,39 +546,6 @@ typedef struct marlais_biginteger mpz_obj;
     /* operate and return */                                            \
     return prim_ ## _mt ## _ ## _op ## _bang (q, r, a, b);              \
   }
-
-/* Primitives on <big-float> */
-
-DEFINE_COMPARE_MP_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL);
-DEFINE_BINARY_MP_MPUI_COM(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, add);
-DEFINE_BINARY_MPUI_MPUI(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, sub);
-DEFINE_BINARY_MP_MPUI_COM(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, mul);
-DEFINE_BINARY_MPUI_MPUI(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, div);
-DEFINE_BINARY_MP_UI(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, pow);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, neg);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, abs);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, ceil);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, floor);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, trunc);
-DEFINE_UNARY_MP(mpf, BigFloat, marlais_is_mpf_p, MPFVAL, sqrt);
-
-static Object
-prim_mpf_zero_p (Object a)
-{
-  return marlais_make_boolean(marlais_is_mpf_p(a) && mpf_sgn(MPFVAL(a)) == 0);
-}
-
-static Object
-prim_mpf_positive_p (Object a)
-{
-  return marlais_make_boolean(marlais_is_mpf_p(a) && mpf_sgn(MPFVAL(a)) > 0);
-}
-
-static Object
-prim_mpf_negative_p (Object a)
-{
-  return marlais_make_boolean(marlais_is_mpf_p(a) && mpf_sgn(MPFVAL(a)) < 0);
-}
 
 /* Primitives on <big-ratio> */
 

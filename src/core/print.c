@@ -237,9 +237,6 @@ marlais_print_object (Object fd, Object obj, int escaped)
     print_env (fd, ENVIRONMENT (obj), escaped);
     break;
 #ifdef MARLAIS_ENABLE_GMP
-  case BigFloat:
-    mpf_out_str(fp, 10, 0, MPFVAL(obj));
-    break;
   case BigRatio:
     mpq_out_str(fp, 10, MPQVAL(obj));
     break;

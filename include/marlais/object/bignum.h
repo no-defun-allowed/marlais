@@ -5,14 +5,8 @@
 
 #ifdef MARLAIS_ENABLE_GMP
 
-#include <gmp.h>
-
-struct marlais_bigfloat {
-  marlais_header_t header;
-  mpf_t mpf;
-};
-
-#define MPFVAL(obj) (((struct marlais_bigfloat *)obj)->mpf)
+#include <marlais/gmp/mini-gmp.h>
+#include <marlais/gmp/mini-mpq.h>
 
 struct marlais_bigratio {
   marlais_header_t header;
@@ -32,11 +26,6 @@ struct marlais_biginteger {
 extern void marlais_initialize_gmp(void);
 /* Register gmp primitives */
 extern void marlais_register_gmp(void);
-
-/* Make an <big-float> */
-extern Object marlais_make_mpf_from_number(Object value);
-/* Make an <big-float> from a byte string */
-extern Object marlais_make_mpf_from_string(const char *str, int base);
 
 /* Make an <big-ratio> */
 extern Object marlais_make_mpq_from_number(Object value);
