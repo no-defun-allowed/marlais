@@ -1,0 +1,2 @@
+#!/bin/sh
+cpio -oH newc < manifest > init.cpio

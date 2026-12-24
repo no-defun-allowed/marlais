@@ -9,11 +9,10 @@
 #include <marlais/parser/lexer.h>
 #include <marlais/parser/parser.h>
 
-#define DYLAN_INIT_FILE "dylan/init.dylan"
-#define COMMON_INIT_FILE "common/init.dylan"
+#define DYLAN_INIT_FILE "init.cpio"
 
 static void marlais_initialize_symbols(void);
-static void marlais_register_core(void);
+extern void marlais_register_core(void);
 
 void
 marlais_initialize (void)
@@ -151,17 +150,12 @@ marlais_initialize (void)
   }
   marlais_error_jump = &errbuf;
 
-  /* load init code */
+  /* load init bundle */
   dylan_init = getenv ("MARLAIS_DYLAN_INIT");
   if(!dylan_init) {
     dylan_init = DYLAN_INIT_FILE;
   }
-  common_init = getenv ("MARLAIS_COMMON_INIT");
-  if(!common_init) {
-    common_init = COMMON_INIT_FILE;
-  }
-  marlais_load(marlais_make_bytestring (dylan_init));
-  marlais_load(marlais_make_bytestring (common_init));
+  marlais_load_bundle (marlais_make_bytestring (dylan_init));
 
   /* Switch to dylan-user */
   marlais_set_current_module (marlais_module_dylan_user);

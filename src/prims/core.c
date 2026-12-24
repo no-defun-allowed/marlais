@@ -73,6 +73,7 @@ static struct primitive core_prims[] =
   {"%print", prim_2, marlais_print_obj},
   {"%princ", prim_2, marlais_print_obj_escaped},
   {"load", prim_1, marlais_load},
+  {"load-bundle", prim_1, marlais_load_bundle},
 };
 
 /* Exported functions */

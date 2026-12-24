@@ -38,6 +38,8 @@
 
 /* Load a dylan source file */
 extern Object marlais_load (Object filename);
+/* Load a CPIO archive of dylan source files */
+extern Object marlais_load_bundle (Object filename);
 /* Close all open load streams */
 extern void marlais_close_open_files (void);
 

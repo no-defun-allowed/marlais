@@ -20,10 +20,9 @@ static void close_file (FILE * fp);
 /* Exported functions */
 
 static Object
-load_internal (Object filename)
+load_internal (FILE *fp)
 {
-    FILE *fp;
-    Object obj, res;
+    Object obj, res = MARLAIS_UNSPECIFIED;
     Object old_module;
     Object expr_list = MARLAIS_NIL;
     Object *expr_list_ptr;
@@ -33,8 +32,6 @@ load_internal (Object filename)
     old_loading = marlais_loading;
     marlais_loading = true;
     old_module = marlais_get_current_module ();
-
-    fp = open_file (filename);
 
     /*
      * Cons up the list of expressions in the file, then eval them.
@@ -69,13 +66,81 @@ marlais_load (Object filename)
   Object res;
   FILE *old_yyin = marlais_yyin;
 
-  res = load_internal (filename);
+  FILE *fp = open_file (filename);
+  res = load_internal (fp);
   if (old_yyin == stdin) {
     clearerr (stdin);
     fflush (stdin);
     marlais_yyrestart (stdin);
   }
   return res;
+}
+
+struct cpio_newc_header {
+ char c_magic[6];
+ char c_ino[8];
+ char c_mode[8];
+ char c_uid[8];
+ char c_gid[8];
+ char c_nlink[8];
+ char c_mtime[8];
+ char c_filesize[8];
+ char c_devmajor[8];
+ char c_devminor[8];
+ char c_rdevmajor[8];
+ char c_rdevminor[8];
+ char c_namesize[8];
+ char c_check[8];
+};
+
+Object
+marlais_load_bundle (Object filename)
+{
+  FILE *fp = open_file (filename);
+  for (;;) {
+    /* Read the header. */
+    struct cpio_newc_header header;
+    size_t s = fread (&header, 1, sizeof (header), fp);
+    if (s != sizeof (header))
+      marlais_error ("load-bundle: couldn't read CPIO header", NULL);
+    if (memcmp (header.c_magic, "070701", 6) != 0)
+      marlais_error ("load-bundle: wrong magic number", NULL);
+    uint32_t name_size, file_size;
+    sscanf (header.c_namesize, "%08x", &name_size);
+    sscanf (header.c_filesize, "%08x", &file_size);
+
+    /* Read the file name. */
+    /* + 1 for a zero-terminated string */
+    char *name = malloc (name_size + 1);
+    s = fread (name, 1, name_size, fp);
+    if (s != name_size)
+      marlais_error ("load-bundle: couldn't read file name", NULL);
+    name[name_size] = '\0';
+    if (strcmp (name, "TRAILER!!!") == 0) {
+      free (name);
+      break;
+    }
+    fprintf (stderr, "Loading bundled %s...\n", name);
+    /* The header is padded such that the size of the header struct,
+       the file name, and the padding in total are divisible by 4 bytes. */
+    size_t modulo = (sizeof (header) + name_size) % 4;
+    if (modulo > 0) fseek (fp, 4 - modulo, SEEK_CUR);
+    free (name);
+
+    /* Read the file contents. */
+    char *buffer = malloc (file_size);
+    s = fread (buffer, 1, file_size, fp);
+    if (s != file_size)
+      marlais_error ("load-bundle: couldn't read file contents", NULL);
+    /* The file contents are also padded to 4 bytes. */
+    if (file_size % 4 > 0) fseek (fp, 4 - (file_size % 4), SEEK_CUR);
+    /* Make a file pointer */
+    FILE *bundled = fmemopen(buffer, file_size, "r");
+    marlais_loading_files = marlais_cons (marlais_make_foreign_ptr (bundled), marlais_loading_files);
+    load_internal (bundled);
+  }
+  close_file (fp);
+  return (MARLAIS_UNSPECIFIED);
 }
 
 void
