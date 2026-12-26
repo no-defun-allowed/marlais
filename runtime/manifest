@@ -16,10 +16,8 @@ dylan/string.dylan
 dylan/deque.dylan
 dylan/table.dylan
 dylan/range.dylan
-dylan/synchro.dylan
 dylan/bignum.dylan
 dylan/module.dylan
-dylan/unicode.dylan
 common/streams.dylan
 common/basic-streams.dylan
 common/file-streams.dylan
