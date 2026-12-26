@@ -197,7 +197,5 @@ DEFINE_POINTERP_PREDICATE(marlais_is_environment_p, Environment);
 DEFINE_POINTERP_PREDICATE(marlais_is_module_p, Module);
 DEFINE_POINTERP_PREDICATE(marlais_is_stdio_p, StdioHandle);
 DEFINE_POINTERP_PREDICATE(marlais_is_handle_p, ObjectHandle);
-DEFINE_POINTERP_PREDICATE(marlais_is_mpf_p, BigFloat);
-DEFINE_POINTERP_PREDICATE(marlais_is_mpq_p, BigRatio);
 DEFINE_POINTERP_PREDICATE(marlais_is_mpz_p, BigInteger);
 #undef DEFINE_POINTERP_PREDICATE

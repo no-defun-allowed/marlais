@@ -63,7 +63,7 @@ typedef enum {
     Instance,
 
     /* GMP numbers */
-    BigFloat, BigRatio, BigInteger,
+    BigInteger,
 
     /* miscelaneous */
     ObjectHandle,

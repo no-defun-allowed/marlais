@@ -487,7 +487,7 @@ WHITESPACE      [\ \t\f\v\r]
                         numerator = strtol (yytext, &ptr, 10);
                         denominator = strtol (ptr + 1, NULL, 10);
                         //mylval = marlais_make_ratio (numerator, denominator);
-			mylval = marlais_error ("Literal ratio not supported");
+			mylval = marlais_error ("Literal ratio not supported", NULL);
                         return (LITERAL);
                         }
 

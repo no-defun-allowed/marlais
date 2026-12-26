@@ -156,10 +156,6 @@ marlais_object_class (Object obj)
   case Module:
     return (marlais_class_module);
 #ifdef MARLAIS_ENABLE_GMP
-  case BigFloat:
-    return (marlais_class_big_float);
-  case BigRatio:
-    return (marlais_class_big_ratio);
   case BigInteger:
     return (marlais_class_big_integer);
 #endif

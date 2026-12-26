@@ -530,14 +530,6 @@ marlais_initialize_class (void)
 
   /* GMP numbers */
 #ifdef MARLAIS_ENABLE_GMP
-  marlais_class_big_float =
-    make_builtin_class ("<big-float>",
-                        MARLAIS_CLASS_SEALED,
-                        marlais_class_float);
-  marlais_class_big_ratio =
-    make_builtin_class ("<big-ratio>",
-                        MARLAIS_CLASS_SEALED,
-                        marlais_class_rational);
   marlais_class_big_integer =
     make_builtin_class ("<big-integer>",
                         MARLAIS_CLASS_SEALED,
