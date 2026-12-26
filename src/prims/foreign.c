@@ -34,6 +34,7 @@
 
 #include <marlais/object/prim.h>
 
+#if defined(MARLAIS_ENABLE_DLOPEN) || defined(powerc)
 static Object load_foreign (Object name);
 
 static struct primitive foreign_prims[] =
@@ -47,7 +48,6 @@ init_foreign_prims (void)
   MARLAIS_REGISTER_PRIMS (foreign_prims);
 }
 
-#ifdef DLOPEN
 #include <dlfcn.h>
 
 static Object
@@ -63,7 +63,6 @@ load_foreign (Object name)
     }
     return (marlais_make_integer ((marlais_int_t) handle));
 }
-
 #endif /* DLOPEN */
 
 #ifdef powerc
@@ -88,4 +87,8 @@ load_foreign (Object name)
     return MARLAIS_UNSPECIFIED;
 }
 
+#else
+void
+init_foreign_prims (void)
+{ }
 #endif

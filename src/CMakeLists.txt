@@ -38,6 +38,9 @@ if (MARLAIS_CONFIG_STDCHAR STREQUAL UNICODE)
   set(MARLAIS_STANDARD_CHARACTER_UNICODE ON)
 endif ()
 
+# dlopen support
+option(MARLAIS_ENABLE_DLOPEN "Enable dlopen()" ON)
+
 # EFLOAT support
 option(MARLAIS_ENABLE_EFLOAT "Enable extended float precision" ON)
 
@@ -65,7 +68,7 @@ configure_file(config.h.in ../include/marlais/config.h)
 # Generate parser
 bison_target(
   PARSER parser/parser.y ${CMAKE_CURRENT_BINARY_DIR}/parser.gen.c
-  COMPILE_FLAGS "-v -t -p marlais_yy"
+  COMPILE_FLAGS "-v -p marlais_yy"
   DEFINES_FILE ${CMAKE_CURRENT_BINARY_DIR}/parser.gen.h
   REPORT_FILE ${CMAKE_CURRENT_BINARY_DIR}/parser.gen.log
 )
@@ -157,7 +160,9 @@ set_target_properties(marlais_lib
   PROPERTIES PUBLIC_HEADER "${MARLAIS_INCLUDES}")
 
 # libdl
-target_link_libraries(marlais_lib PUBLIC dl)
+if (MARLAIS_ENABLE_DLOPEN)
+  target_link_libraries(marlais_lib PUBLIC dl)
+endif (MARLAIS_ENABLE_DLOPEN)
 # libm
 target_link_libraries(marlais_lib PUBLIC m)
 # libgc

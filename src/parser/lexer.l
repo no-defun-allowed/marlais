@@ -19,7 +19,8 @@
 
 #include "parser.gen.h"
 
-#define mydebug  marlais_yydebug
+//#define mydebug  marlais_yydebug
+#define mydebug  0
 #define mylval   marlais_yylval
 
 extern char* prompt_continuation;

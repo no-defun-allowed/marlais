@@ -61,7 +61,7 @@ marlais_parser_prepare_stream (FILE *fp, int debug)
   /* reset the parser */
   marlais_parser_reset ();
   /* configure debugging */
-  marlais_yydebug = debug;
+  //marlais_yydebug = debug;
   /* prepare the parser */
   marlais_yyrestart (fp);
 }
@@ -72,7 +72,7 @@ marlais_parser_prepare_string (const char *str, int debug)
   /* reset the parser */
   marlais_parser_reset ();
   /* configure debugging */
-  marlais_yydebug = debug;
+  //marlais_yydebug = debug;
   /* prepare the parser */
   marlais_yy_scan_string (str);
 }
