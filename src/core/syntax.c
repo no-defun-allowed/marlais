@@ -20,7 +20,7 @@ struct syntax_entry {
 
 /* Internal variables */
 
-#define SYNTAX_TABLE_SIZE 1024
+#define SYNTAX_TABLE_SIZE 64
 static struct syntax_entry *syntax_table[SYNTAX_TABLE_SIZE];
 
 /* Internal functions */

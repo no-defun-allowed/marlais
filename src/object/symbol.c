@@ -45,7 +45,7 @@ struct symtab {
 /* Internal variables */
 
 /* If SYMTAB_SIZE is not a power of 2, see change required below. */
-#define SYMTAB_SIZE 1024
+#define SYMTAB_SIZE 256
 struct symtab *symbol_table[SYMTAB_SIZE];
 
 /* Internal function declarations */

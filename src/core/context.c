@@ -172,146 +172,155 @@ marlais_initialize (void)
                       all_symbol);
 }
 
+struct symbol_desc { Object *loc; char *name; };
+static struct symbol_desc symbol_descs[] = {
+  {&equal_symbol, "="},
+  {&apply_symbol, "apply"},
+  {&key_symbol, "#key"},
+  {&keyword_symbol, "keyword"},
+  {&required_symbol, "required"},
+  {&allkeys_symbol, "#all-keys"},
+  {&hash_rest_symbol, "#rest"},
+  {&next_symbol, "#next"},
+  {&values_symbol, "values"},
+  {&hash_values_symbol, "#values"},
+  {&quote_symbol, "quote"},
+  {&unwind_symbol, "%unwind"},
+  {&next_method_symbol, "next-method"},
+  {&initialize_symbol, "initialize"},
+  {&equal_hash_symbol, "=hash"},
+  {&standard_input_symbol, "*standard-input*"},
+  {&standard_output_symbol, "*standard-output*"},
+  {&standard_error_symbol, "*standard-error*"},
+  {&quasiquote_symbol, "quasiquote"},
+  {&unquote_symbol, "unquote"},
+  {&unquote_splicing_symbol, "unquote-splicing"},
+  {&element_symbol, "element"},
+  {&element_setter_symbol, "element-setter"},
+  {&signal_symbol, "signal"},
+  {&concatenate_symbol, "concatenate"},
+  {&cond_symbol, "cond"},
+  {&instance_symbol, "instance"},
+  {&class_symbol, "class"},
+  {&each_subclass_symbol, "each-subclass"},
+  {&inherited_symbol, "inherited"},
+  {&constant_symbol, "constant"},
+  {&virtual_symbol, "virtual"},
+  {&object_class_symbol, "object-class"},
+  {&colon_equal_symbol, ":="},
+  {&not_equal_symbol, "~="},
+  {&not_equal_equal_symbol, "~=="},
+  {&equal_equal_symbol, "=="},
+  {&greater_equal_symbol, ">="},
+  {&lesser_equal_symbol, "<="},
+  {&or_symbol, "|"},
+  {&and_symbol, "&"},
+  {&greater_symbol, ">"},
+  {&lesser_symbol, "<"},
+  {&exponent_symbol, "^"},
+  {&divides_symbol, "/"},
+  {&times_symbol, "*"},
+  {&minus_symbol, "-"},
+  {&plus_symbol, "+"},
+  {&not_symbol, "~"},
+  {&seal_symbol, "seal"},
+  {&set_bang_symbol, "set!"},
+  {&singleton_symbol, "singleton"},
+  {&sealed_symbol, "sealed"},
+  {&open_symbol, "open"},
+  {&negative_symbol, "negative"},
+  {&list_symbol, "list"},
+  {&pair_symbol, "pair"},
+  {&to_symbol, "to"},
+  {&above_symbol, "above"},
+  {&below_symbol, "below"},
+  {&by_symbol, "by"},
+  {&forward_iteration_protocol_symbol, "forward-iteration-protocol"},
+  {&plus_symbol, "+"},
+  {&bind_symbol, "bind"},
+  {&bind_exit_symbol, "bind-exit"},
+  {&exit_symbol, "exit"},
+  {&unwind_protect_symbol, "unwind-protect"},
+  {&vals_symbol, "\"vals"},
+  {&abstract_symbol, "abstract"},
+  {&concrete_symbol, "concrete"},
+  {&primary_symbol, "primary"},
+  {&free_symbol, "free"},
+  {&use_symbol, "use"},
+  {&export_symbol, "export"},
+  {&create_symbol, "create"},
+  {&module_symbol, "module"},
+  {&define_module_symbol, "define-module"},
+  {&instance_slots_symbol, "%instance-slots"},
+  {&class_slots_symbol, "%class-slots"},
+  {&each_subclass_slots_symbol, "%each-subclass-slots"},
+  {&x_symbol, "x"},
+  {&define_test_symbol, "define-test"},
+  {&test_symbol, "test"},
+  {&aref_symbol, "aref"},
+  {&print_symbol, "print-object"},
+  {&princ_symbol, "object-princ"},
+  {&obj_sym, "obj"},
+  {&slot_val_sym, "slot-value"},
+  {&set_slot_value_sym, "set-slot-value!"},
+  {&val_sym, "val"},
+  {&initial_state_sym, "initial-state"},
+  {&next_state_sym, "next-state"},
+  {&current_element_sym, "current-element"},
+  /** dma -- I think these are classic syntax constructs */
+  {&local_bind_symbol, "\"local-bind"},
+  {&local_bind_rec_symbol, "\"local-bind-rec"},
+  {&unbinding_begin_symbol, "\"unbinding-begin"},
+  {&define_variable_symbol, "define-variable"},
+  {&define_constant_symbol, "define-constant"},
+  {&define_class_symbol, "define-class"},
+  {&define_generic_function_symbol, "define-generic-function"},
+  {&define_method_symbol, "define-method"},
+  {&define_function_symbol, "define-function"},
+};
+
+static struct symbol_desc keyword_descs[] = {
+  {&dynamism_keyword, "dynamism:"},
+  {&range_keyword, "range:"},
+  {&collection_keyword, "collection:"},
+  {&getter_keyword, "getter:"},
+  {&setter_keyword, "setter:"},
+  {&modifiers_keyword, "modifiers:"},
+  {&until_keyword, "until:"},
+  {&while_keyword, "while:"},
+  {&else_keyword, "else:"},
+  {&type_keyword, "type:"},
+  {&deferred_type_keyword, "deferred-type:"},
+  {&init_value_keyword, "init-value:"},
+  {&init_function_keyword, "init-function:"},
+  {&init_keyword_keyword, "init-keyword:"},
+  {&required_init_keyword_keyword, "required-init-keyword:"},
+  {&allocation_keyword, "allocation:"},
+  {&super_classes_keyword, "superclasses:"},
+  {&slots_keyword, "slots:"},
+  {&abstract_p_keyword, "abstract?:"},
+  {&debug_name_keyword, "debug-name:"},
+  {&size_keyword, "size:"},
+  {&fill_keyword, "fill:"},
+  {&dim_keyword, "dimensions:"},
+  {&min_keyword, "min:"},
+  {&max_keyword, "max:"},
+  {&variable_keyword, "variable:"},
+  {&module_keyword, "module:"},
+  {&import_keyword, "import:"},
+  {&exclude_keyword, "exclude:"},
+  {&prefix_keyword, "prefix:"},
+  {&rename_keyword, "rename:"},
+  {&export_keyword, "export:"},
+  };
+
 static void
 marlais_initialize_symbols(void)
 {
   /* initialize symbols */
-  equal_symbol = marlais_make_name ("=");
-  apply_symbol = marlais_make_name ("apply");
-  key_symbol = marlais_make_name ("#key");
-  keyword_symbol = marlais_make_name ("keyword");
-  required_symbol = marlais_make_name ("required");
-  allkeys_symbol = marlais_make_name ("#all-keys");
-  hash_rest_symbol = marlais_make_name ("#rest");
-  next_symbol = marlais_make_name ("#next");
-  values_symbol = marlais_make_name ("values");
-  hash_values_symbol = marlais_make_name ("#values");
-  quote_symbol = marlais_make_name ("quote");
-  unwind_symbol = marlais_make_name ("%unwind");
-  next_method_symbol = marlais_make_name ("next-method");
-  initialize_symbol = marlais_make_name ("initialize");
-  equal_hash_symbol = marlais_make_name ("=hash");
-  standard_input_symbol = marlais_make_name ("*standard-input*");
-  standard_output_symbol = marlais_make_name ("*standard-output*");
-  standard_error_symbol = marlais_make_name ("*standard-error*");
-  quasiquote_symbol = marlais_make_name ("quasiquote");
-  unquote_symbol = marlais_make_name ("unquote");
-  unquote_splicing_symbol = marlais_make_name ("unquote-splicing");
-  element_symbol = marlais_make_name ("element");
-  element_setter_symbol = marlais_make_name ("element-setter");
-  signal_symbol = marlais_make_name ("signal");
-  concatenate_symbol = marlais_make_name ("concatenate");
-  cond_symbol = marlais_make_name ("cond");
-  instance_symbol = marlais_make_name ("instance");
-  class_symbol = marlais_make_name ("class");
-  each_subclass_symbol = marlais_make_name ("each-subclass");
-  inherited_symbol = marlais_make_name ("inherited");
-  constant_symbol = marlais_make_name ("constant");
-  virtual_symbol = marlais_make_name ("virtual");
-  object_class_symbol = marlais_make_name ("object-class");
-  colon_equal_symbol = marlais_make_name (":=");
-  not_equal_symbol = marlais_make_name ("~=");
-  not_equal_equal_symbol = marlais_make_name ("~==");
-  equal_equal_symbol = marlais_make_name ("==");
-  greater_equal_symbol = marlais_make_name (">=");
-  lesser_equal_symbol = marlais_make_name ("<=");
-  or_symbol = marlais_make_name ("|");
-  and_symbol = marlais_make_name ("&");
-  greater_symbol = marlais_make_name (">");
-  lesser_symbol = marlais_make_name ("<");
-  exponent_symbol = marlais_make_name ("^");
-  divides_symbol = marlais_make_name ("/");
-  times_symbol = marlais_make_name ("*");
-  minus_symbol = marlais_make_name ("-");
-  plus_symbol = marlais_make_name ("+");
-  not_symbol = marlais_make_name ("~");
-  seal_symbol = marlais_make_name ("seal");
-  set_bang_symbol = marlais_make_name ("set!");
-  singleton_symbol = marlais_make_name ("singleton");
-  sealed_symbol = marlais_make_name ("sealed");
-  open_symbol = marlais_make_name ("open");
-  dynamism_keyword = marlais_make_symbol ("dynamism:");
-  negative_symbol = marlais_make_name ("negative");
-  list_symbol = marlais_make_name ("list");
-  pair_symbol = marlais_make_name ("pair");
-  to_symbol = marlais_make_name ("to");
-  above_symbol = marlais_make_name ("above");
-  below_symbol = marlais_make_name ("below");
-  by_symbol = marlais_make_name ("by");
-  range_keyword = marlais_make_symbol ("range:");
-  collection_keyword = marlais_make_symbol ("collection:");
-  forward_iteration_protocol_symbol =
-    marlais_make_name ("forward-iteration-protocol");
-  plus_symbol = marlais_make_name ("+");
-  bind_symbol = marlais_make_name ("bind");
-  bind_exit_symbol = marlais_make_name ("bind-exit");
-  exit_symbol = marlais_make_name ("exit");
-  unwind_protect_symbol = marlais_make_name ("unwind-protect");
-  vals_symbol = marlais_make_name ("\"vals");
-  modifiers_keyword = marlais_make_symbol ("modifiers:");
-  abstract_symbol = marlais_make_name ("abstract");
-  concrete_symbol = marlais_make_name ("concrete");
-  primary_symbol = marlais_make_name ("primary");
-  free_symbol = marlais_make_name ("free");
-  use_symbol = marlais_make_name ("use");
-  export_symbol = marlais_make_name ("export");
-  create_symbol = marlais_make_name ("create");
-  module_symbol = marlais_make_name ("module");
-  define_module_symbol = marlais_make_name ("define-module");
-  instance_slots_symbol = marlais_make_name ("%instance-slots");
-  class_slots_symbol = marlais_make_name ("%class-slots");
-  each_subclass_slots_symbol = marlais_make_name ("%each-subclass-slots");
-  x_symbol = marlais_make_name ("x");
-  define_test_symbol = marlais_make_name ("define-test");
-  test_symbol = marlais_make_name ("test");
-  aref_symbol = marlais_make_name ("aref");
-  print_symbol = marlais_make_name ("print-object");
-  princ_symbol = marlais_make_name ("object-princ");
-  obj_sym = marlais_make_name ("obj");
-  slot_val_sym = marlais_make_name ("slot-value");
-  set_slot_value_sym = marlais_make_name ("set-slot-value!");
-  val_sym = marlais_make_name ("val");
-  initial_state_sym = marlais_make_name ("initial-state");
-  next_state_sym = marlais_make_name ("next-state");
-  current_element_sym = marlais_make_name ("current-element");
-  /** dma -- I think these are classic syntax constructs */
-  local_bind_symbol = marlais_make_name ("\"local-bind");
-  local_bind_rec_symbol = marlais_make_name ("\"local-bind-rec");
-  unbinding_begin_symbol = marlais_make_name ("\"unbinding-begin");
-  define_variable_symbol = marlais_make_name ("define-variable");
-  define_constant_symbol = marlais_make_name ("define-constant");
-  define_class_symbol = marlais_make_name ("define-class");
-  define_generic_function_symbol = marlais_make_name ("define-generic-function");
-  define_method_symbol = marlais_make_name ("define-method");
-  define_function_symbol = marlais_make_name ("define-function");
-
+  for (unsigned int i = 0; i < sizeof (symbol_descs) / sizeof (struct symbol_desc); i++)
+    *symbol_descs[i].loc = marlais_make_name(symbol_descs[i].name);
   /* initialize keywords */
-  getter_keyword = marlais_make_symbol ("getter:");
-  setter_keyword = marlais_make_symbol ("setter:");
-  until_keyword = marlais_make_symbol ("until:");
-  while_keyword = marlais_make_symbol ("while:");
-  else_keyword = marlais_make_symbol ("else:");
-  type_keyword = marlais_make_symbol ("type:");
-  deferred_type_keyword = marlais_make_symbol ("deferred-type:");
-  init_value_keyword = marlais_make_symbol ("init-value:");
-  init_function_keyword = marlais_make_symbol ("init-function:");
-  init_keyword_keyword = marlais_make_symbol ("init-keyword:");
-  required_init_keyword_keyword = marlais_make_symbol ("required-init-keyword:");
-  allocation_keyword = marlais_make_symbol ("allocation:");
-  super_classes_keyword = marlais_make_symbol ("superclasses:");
-  slots_keyword = marlais_make_symbol ("slots:");
-  abstract_p_keyword = marlais_make_symbol ("abstract?:");
-  debug_name_keyword = marlais_make_symbol ("debug-name:");
-  size_keyword = marlais_make_symbol ("size:");
-  fill_keyword = marlais_make_symbol ("fill:");
-  dim_keyword = marlais_make_symbol ("dimensions:");
-  min_keyword = marlais_make_symbol ("min:");
-  max_keyword = marlais_make_symbol ("max:");
-  variable_keyword = marlais_make_symbol ("variable:");
-  module_keyword = marlais_make_symbol ("module:");
-  import_keyword = marlais_make_symbol ("import:");
-  exclude_keyword = marlais_make_symbol ("exclude:");
-  prefix_keyword = marlais_make_symbol ("prefix:");
-  rename_keyword = marlais_make_symbol ("rename:");
-  export_keyword = marlais_make_symbol ("export:");
+  for (unsigned int i = 0; i < sizeof (keyword_descs) / sizeof (struct symbol_desc); i++)
+    *keyword_descs[i].loc = marlais_make_symbol(keyword_descs[i].name);
 }
