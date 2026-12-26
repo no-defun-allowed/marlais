@@ -138,6 +138,7 @@ marlais_load_bundle (Object filename)
     FILE *bundled = fmemopen(buffer, file_size, "r");
     marlais_loading_files = marlais_cons (marlais_make_foreign_ptr (bundled), marlais_loading_files);
     load_internal (bundled);
+    free(buffer);
   }
   close_file (fp);
   return (MARLAIS_UNSPECIFIED);
